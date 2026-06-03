@@ -45,7 +45,29 @@ Results should be ordered from most to least relevant (lowest to highest distanc
 *Describe how you will use `_collection.query()` to find relevant chunks. What arguments will you pass, and why?*
 
 ```
-[your answer here]
+Question 1
+the question's embedding?
+
+Question 2
+
+on querying by text as it will convert it to embeddings. My only intuition is that it would be the easiest. when would i want to do it based on embeddings.
+
+Question 3
+I think setting n_results to 3 would give me signficant coverage of most relevant results.
+
+Question 4
+text
+metadata 
+distance
+
+Question 5
+Im thinking 20 as its still smaller than the min chunk size?
+
+inputs are consumed in one batch
+
+
+
+
 ```
 
 ---
@@ -55,7 +77,7 @@ Results should be ordered from most to least relevant (lowest to highest distanc
 *Sketch out what one item in your return list looks like as a concrete example. Where does each field come from in the query results?*
 
 ```
-[your answer here]
+A list of Dictionary entry for each chunk retrieve that have the chunk game (saved in meta data), distance aka similarity (saved in distnace), and the chunk text saved in the (text)
 ```
 
 ---
@@ -65,7 +87,7 @@ Results should be ordered from most to least relevant (lowest to highest distanc
 *`_collection.query()` returns nested lists. Describe what index you need to access to get the actual list of results for a single query, and why the nesting exists.*
 
 ```
-[your answer here]
+results[Document][0]
 ```
 
 ---
@@ -75,7 +97,7 @@ Results should be ordered from most to least relevant (lowest to highest distanc
 *Will you filter out results above a certain distance score, or return all `n_results` regardless of how relevant they are? What are the tradeoffs of each approach?*
 
 ```
-[your answer here]
+I believe their should be filtering. I think I will test out different distances to fine tune when results become out of context. being too strict reduces wrong answers but also can miss valid instructions
 ```
 
 ---
@@ -85,7 +107,16 @@ Results should be ordered from most to least relevant (lowest to highest distanc
 *How does your implementation behave when: (a) the collection is empty, (b) the query matches no chunks well, (c) the query matches chunks from multiple games?*
 
 ```
-[your answer here]
+a. should return a message that mention rules not found instead of providing the wrong answer
+
+b. similar to a message saying the rule is not found
+
+c. 
+During retrival filter games
+After retrival inspect metadata
+or Ask clarifying questions
+
+if top returned query only listing chunks from that one.
 ```
 
 ---
@@ -97,14 +128,24 @@ Results should be ordered from most to least relevant (lowest to highest distanc
 **Test query and top result returned:**
 
 ```
-Query: [your test query]
-Top result game: [game name]
-Distance score: [score]
-Does it make sense? [yes / no / explain]
+Query: How do you set up the board in Catan? | Top 3 results
+Top result game: Catan
+Distance score: 0.380
+Does it make sense? [yes as its in specfic referance to Catan]
+
+Query: What happens if you roll a 7 | Top 3 results 
+Top result game: Catan
+Distance score: 0.481
+Does it make sense? [yes as all games mentioned use a dice]
+
+Query: What happens if you roll a Seven | Top 3 results 
+Top result game: Catan
+Distance score: 0.481
+Does it make sense? [yes as all games mentioned use a dice]
 ```
 
 **One thing about the query results that surprised you:**
 
 ```
-[your answer here]
+things like 7 and Seven are recgonized the same. guessing they are embedded with the same value.
 ```

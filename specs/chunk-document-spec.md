@@ -116,11 +116,12 @@ handle these cases better, at the cost of more implementation complexity.
 **Actual chunk count produced across all 8 rule books:**
 
 ```
-[your answer here]
+[149 Chunks]
 ```
 
 **One thing that surprised you or didn't match your expectations:**
 
 ```
-[your answer here]
+1. There's ~18 chunks per game
+2. Games UNO may have less chunks compared to monopoly as monopoly rules are more dense
 ```

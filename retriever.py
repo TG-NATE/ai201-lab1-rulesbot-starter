@@ -69,4 +69,19 @@ def retrieve(query, n_results=N_RESULTS):
         return []
 
     # Your implementation here.
-    return []
+    results:dict =  _collection.query(
+        query_texts = [query],
+        n_results = 10
+    )
+    
+    print("*******************************************")
+    print("query: " + query + " | Top "+ str(n_results) + " results \n")
+    
+    for i in range(len(results["documents"][0])):
+        print(f"[{results["metadatas"][0][i]['game']}] (dist: [{results["distances"][0][i]:.3f}]) [{results["documents"][0][i][:80]}]\n")
+
+
+    print("*******************************************")
+    
+    
+    return results;
