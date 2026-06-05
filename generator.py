@@ -1,5 +1,5 @@
 from groq import Groq
-from config import GROQ_API_KEY, LLM_MODEL
+from config import GROQ_API_KEY, LLM_MODEL, SYSTEM_MESSAGE
 
 _client = Groq(api_key=GROQ_API_KEY)
 
@@ -34,6 +34,16 @@ def generate_response(query, retrieved_chunks):
             "I couldn't find anything relevant in the loaded rule books. "
             "Try rephrasing your question — or check that your ingestion pipeline is working."
         )
+    
+    chunksPlainTxt = ""
+    for i in range(len(retrieved_chunks)):
+      chunksPlainTxt = chunksPlainTxt + "Game: " + retrieved_chunks[i]["game"] + " Chunk " + str(i + 1) + " Chunk Text: " + retrieved_chunks[i]["chunk_Text"] + "\n"
+      print(f"[Text at index {i}] | {chunksPlainTxt}")
 
     # Your implementation here.
-    return "⚙️ Response generation not yet implemented. Complete Milestone 3 to activate answers."
+    return _client.chat.completions.create(model= LLM_MODEL,
+                                           messages=[
+                                             {"role" : "system", "content" : SYSTEM_MESSAGE},
+                                             {"role": "user", "content": f"User query: {query} Retrieved rule book chunks:{chunksPlainTxt}"}
+                                           ]
+                                          ).choices[0].message.content

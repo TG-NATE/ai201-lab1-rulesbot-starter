@@ -123,7 +123,11 @@ if top returned query only listing chunks from that one.
 
 ## Implementation Notes
 
-*Fill this in after implementing, before moving to Milestone 3.*
+```
+text_[:80] - Slices text n < 80 characters show where n is the number of characters
+float_:.3f - Rounds float to 3 decimals
+"f{variable 1} text {variable 2}" - f string to do string interpolation
+```
 
 **Test query and top result returned:**
 
@@ -142,6 +146,11 @@ Query: What happens if you roll a Seven | Top 3 results
 Top result game: Catan
 Distance score: 0.481
 Does it make sense? [yes as all games mentioned use a dice]
+
+Query: How do you craft a furnace | Top 3 results 
+Top result game: Clue
+Distance score: 0.781
+Does it make sense? [yes, this is a minecraft question and distance is >= 7 so that confirms the rule isnt in any book loaded]
 ```
 
 **One thing about the query results that surprised you:**

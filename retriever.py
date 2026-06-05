@@ -1,6 +1,7 @@
 import chromadb
 from chromadb.utils import embedding_functions
-from config import CHROMA_COLLECTION, CHROMA_PATH, EMBEDDING_MODEL, N_RESULTS
+from config import CHROMA_COLLECTION, CHROMA_PATH, EMBEDDING_MODEL, N_RESULTS, RELATION_THRESHOLD
+
 
 # Embedding function and ChromaDB client are initialized once at module load.
 # sentence-transformers downloads the model on first use — this may take
@@ -71,17 +72,56 @@ def retrieve(query, n_results=N_RESULTS):
     # Your implementation here.
     results:dict =  _collection.query(
         query_texts = [query],
-        n_results = 10
+        n_results = n_results
     )
     
-    print("*******************************************")
     print("query: " + query + " | Top "+ str(n_results) + " results \n")
     
+    cloestRelatedGame = ""
+    cloestChunks = []
+    CloestRelatedGameRankBoost = .1 #chatGpt suggested that likely game get boosted
+    
     for i in range(len(results["documents"][0])):
+        if i == 0 and results["distances"][0][i]>= RELATION_THRESHOLD: 
+            return []
+        elif i == 0:
+            results["distances"][0][i] = results["distances"][0][i] - CloestRelatedGameRankBoost
+            cloestRelatedGame = results["metadatas"][0][i]['game']
+        elif results["metadatas"][0][i]['game'] == cloestRelatedGame:
+            results["distances"][0][i] = results["distances"][0][i] - CloestRelatedGameRankBoost
+        
         print(f"[{results["metadatas"][0][i]['game']}] (dist: [{results["distances"][0][i]:.3f}]) [{results["documents"][0][i][:80]}]\n")
-
-
-    print("*******************************************")
+    
+    print("*************Filter to keep most relevant chunks***************")
     
     
-    return results;
+    for i in range(len(results["documents"][0]) - 1):
+        if i <= 3:
+            cloestChunks.append({
+                "game": results["metadatas"][0][i]['game'],
+                "chunk_Num": f"chunk: {i}",
+                "chunk_Text" : results["documents"][0][i]
+            }) 
+            
+            print(f"Adding [{results["metadatas"][0][i]['game']}]| chunk [{i}]| Distance: [{results["distances"][0][i]:.3f}]")
+            
+              
+        else:
+            break
+    
+    # print(f"cloest len: {len(cloestChunks[0])}\n")
+    # print(f"f game {len(cloestChunks[0]["game"])}\n")
+            
+    print("*****************Filter out least relevant chunks**********************")
+    
+    for i in range(len(cloestChunks)):
+        if cloestChunks[i]["game"] != cloestRelatedGame:
+            print(f"Removing Chunk with related to game: [{cloestChunks[i]["game"]}] |  filtered as its less relevant, subject to fine tuning\n")
+            cloestChunks.pop(i)
+        else:
+            print(f"[Game:{cloestChunks[i]["game"]}] | [Text: {cloestChunks[i]["chunk_Text"][:80]}]\n") 
+           
+           
+    
+    
+    return cloestChunks;
